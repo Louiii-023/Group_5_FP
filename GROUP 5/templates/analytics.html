@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="analytics-container">
+
+    <!-- 1. PERFORMANCE OVERVIEW (KPI Cards) -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-title">Total Revenue</div>
+            <div class="kpi-value">₱{{ "%.2f"|format(data.total_revenue) }}</div>
+            <div class="kpi-trend trend-up">All Time</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Total Products Sold</div>
+            <div class="kpi-value">{{ data.total_products_sold }}</div>
+            <div class="kpi-trend trend-up">Items moved</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Total Transactions</div>
+            <div class="kpi-value">{{ data.total_orders }}</div>
+            <div class="kpi-trend trend-up">Orders processed</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Avg. Order Value</div>
+            <div class="kpi-value">₱{{ "%.2f"|format(data.avg_order_value) }}</div>
+            <div class="kpi-trend trend-up">Per Transaction</div>
+        </div>
+    </div>
+
+    <!-- 2. TRAFFIC & ENGAGEMENT (2 Columns) -->
+    <div class="charts-grid">
+
+        <!-- Payment Methods (Was Traffic) -->
+        <div class="chart-card">
+            <div class="card-header">
+                <h3>Payment Methods</h3>
+            </div>
+
+            {% for pm in data.payment_stats %}
+            <div class="data-list-item">
+                <span class="data-label">{{ pm.method }}</span>
+                <span class="data-value">{{ pm.count }} ({{ pm.percent }}%)</span>
+            </div>
+            {% else %}
+            <p style="color:#777; text-align:center;">No data yet.</p>
+            {% endfor %}
+
+        </div>
+
+        <!-- Inventory Status (Was Engagement) -->
+        <div class="chart-card">
+            <div class="card-header">
+                <h3>Inventory Health</h3>
+            </div>
+            <div class="data-list-item">
+                <span class="data-label">Stock Alerts (&lt; 10)</span>
+                {% if data.low_stock_count > 0 %}
+                <span class="data-value" style="color: red; font-weight:bold;">
+                    {% else %}
+                    <span class="data-value" style="color: green; font-weight:bold;">
+                        {% endif %}
+                        {{ data.low_stock_count }} items
+                    </span>
+            </div>
+            <div class="data-list-item">
+                <span class="data-label">System Status</span>
+                <span class="data-value" style="color: green; font-weight:bold;">Online</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. TOP PRODUCTS & RECENT (2 Columns) -->
+    <div class="charts-grid">
+
+        <!-- Top Selling Products -->
+        <div class="chart-card">
+            <div class="card-header">
+                <h3>Top Selling Products</h3>
+            </div>
+            {% for p in data.top_products %}
+            <div class="data-list-item">
+                <span class="data-label">{{ p.name }}</span>
+                <span class="data-value">{{ p.qty }} sold</span>
+            </div>
+            {% else %}
+            <p style="color:#777; text-align:center;">No sales yet.</p>
+            {% endfor %}
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="chart-card">
+            <div class="card-header">
+                <h3>Recent Transactions</h3>
+            </div>
+            {% for t in data.recent_transactions %}
+            <div class="data-list-item">
+                <span class="data-label">{{ t.time }} - {{ t.product }}</span>
+                <span class="data-value">₱{{ "%.2f"|format(t.total) }}</span>
+            </div>
+            {% else %}
+            <p style="color:#777; text-align:center;">No transactions yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

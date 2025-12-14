@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="transactions-title" style="text-align: center; color: #2e4a1a;">Transactions</h1>
+
+<div class="transactions-wrapper" style="max-width: 800px; margin: 0 auto;">
+
+    <div class="transactions-list">
+
+        {% for t in transactions %}
+        <div class="transaction-card"
+            style="background: #f8fbf6; border: 1px solid #d4e0d0; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <div class="t-header"
+                style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <span class="t-id" style="font-weight: bold; color: #4b6b33; font-size: 1.1em;">Transaction {{ t[0]
+                    }}</span>
+                <span class="t-date" style="color: #666; font-size: 0.9em;">{{ t[4] }}</span>
+            </div>
+
+            <div class="t-body" style="margin-bottom: 15px; color: #333;">
+                <div style="margin-bottom: 4px;"><strong>Item:</strong> {{ t[1] }}</div>
+                <div style="margin-bottom: 4px;"><strong>Quantity:</strong> {{ t[2] }}</div>
+                <div style="margin-bottom: 4px;"><strong>Total:</strong> ₱{{ "%.2f"|format(t[3]) }}</div>
+
+                {% if t[5] %}
+                <div style="margin-bottom: 4px;"><strong>Customer:</strong> {{ t[5] }}</div>
+                {% endif %}
+
+                <div style="margin-bottom: 4px;"><strong>Payment:</strong> {{ t[6] }}</div>
+            </div>
+
+            {% if t[7] %}
+            <div class="t-footer" style="padding-top: 15px; border-top: 1px dashed #ccc;">
+                <div style="font-weight: bold; margin-bottom: 2px;">Supplier: {{ t[7] }}</div>
+                <div style="font-size: 0.9em; color: #555; margin-bottom: 2px;">
+                    Contact: {{ t[8] }} | Phone: {{ t[9] }}
+                </div>
+                <div style="font-size: 0.9em; color: #555; font-style: italic;">
+                    Products: {{ t[10] }}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <p class="no-trans" style="text-align: center; color: #777;">No Transactions yet</p>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

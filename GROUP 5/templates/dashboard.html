@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- LEFT PANEL (Purchases) -->
+    <div class="purchase-panel">
+
+        <h3 class="panel-title">PURCHASES:</h3>
+
+        <form id="purchaseForm" action="/record" method="POST">
+
+            <div class="form-row">
+                <label>Item:</label>
+                <label class="price-label">Price:</label>
+                <label class="qty-label">QTY:</label>
+            </div>
+
+            <div class="form-row">
+
+                <!-- ITEM SELECT -->
+                <select name="product" id="product-select" required>
+                    {% for p in products %}
+                    <option value="{{ p.name }}" data-price="{{ p.price }}">{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <!-- PRICE (AUTOFILLED) -->
+                <input type="text" id="price-field" disabled>
+
+                <!-- QUANTITY -->
+                <input type="number" name="quantity" id="qty-input" min="1" value="1" class="qty-input">
+
+            </div>
+
+            <p class="amount-label">Total Amount:</p>
+
+            <div class="payment-options">
+                <label><input type="radio" name="payment" value="Cash" checked> Cash</label>
+                <label><input type="radio" name="payment" value="GCash"> GCash</label>
+                <label><input type="radio" name="payment" value="Credit"> Credit</label>
+            </div>
+
+
+
+
+            <input type="text" name="customer" placeholder="Name... (optional)" class="name-input">
+
+            <button type="button" id="recordBtn" class="record-btn">Record</button>
+
+        </form>
+
+    </div>
+
+    <!-- BIG BOX (Middle + Right Together) -->
+    <div class="big-box">
+
+        <!-- Search bar -->
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search Items..."
+                onkeyup="filterInventory()">
+            <span class="search-x" onclick="clearSearch()">X</span>
+        </div>
+
+        <div class="content-row">
+
+            <!-- INVENTORY LIST (left half) -->
+            <div class="inventory-box">
+                <table class="inventory-table" id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Stock</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for p in products %}
+                        <tr>
+                            <td class="product-col">{{ p.name }}</td>
+                            <td class="stock-col">{{ p.stock }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- RECEIPT AREA (right half) -->
+            <div class="receipt-box">
+
+                <div class="receipt-header">Receipt:</div>
+
+                <div class="receipt-body">
+                    {% if receipt %}
+                    <p><strong>Item:</strong> {{ receipt.product }}</p>
+                    <p><strong>Quantity:</strong> {{ receipt.quantity }}</p>
+                    <p><strong>Price:</strong> ₱{{ "%.2f"|format(receipt.total / receipt.quantity) }}</p>
+                    <p><strong>Total:</strong> ₱{{ "%.2f"|format(receipt.total) }}</p>
+                    <p><strong>Payment:</strong> {{ receipt.payment }}</p>
+
+                    {% if receipt.customer %}
+                    <p><strong>Customer:</strong> {{ receipt.customer }}</p>
+                    {% endif %}
+                    {% else %}
+                    <p class="no-receipt"><em>No receipt yet.</em></p>
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- CONFIRMATION MODAL -->
+<div id="confirmModal" class="modal-overlay">
+    <div class="modal-box">
+        <h3>Confirm Purchase</h3>
+        <p>Are you sure you want to record this purchase?</p>
+
+        <div class="modal-buttons">
+            <button id="confirmYes" class="yes-btn">Yes</button>
+            <button id="confirmNo" class="no-btn">No</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
